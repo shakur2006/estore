@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Header -->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Search</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Find what you're looking for</p>
+        </div>
+    </div>
+</header>
+
+<section class="py-5">
+    <div class="container px-4 px-lg-5">
+
+        <!-- Search form -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8">
+                <form method="POST" action="{% url 'search' %}">
+                    {% csrf_token %}
+                    <div class="input-group input-group-lg">
+                        <input
+                            type="text"
+                            class="form-control"
+                            placeholder="Search for products"
+                            name="searched"
+                            value="{{ searched|default:'' }}"
+                            required
+                        >
+                        <button type="submit" class="btn btn-primary">Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results -->
+        {% if searched %}
+
+            <h5 class="mb-4 text-center">
+                {{ result|length }} result{{ result|length|pluralize }} for "{{ searched }}"
+            </h5>
+
+            <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 justify-content-center">
+
+                {% for product in result %}
+                <div class="col mb-5">
+                    <div class="card h-100">
+
+                        {% if product.on_sale %}
+                        <div class="badge bg-dark text-white position-absolute" style="top: 0.5rem; right: 0.5rem">Sale</div>
+                        {% endif %}
+
+                        {% if product.image %}
+                        <img class="card-img-top" src="{{ product.image.url }}" alt="{{ product.product_name }}" />
+                        {% endif %}
+
+                        <div class="card-body p-4 text-center">
+                            <h5 class="fw-bolder">{{ product.product_name }}</h5>
+
+                            {% if product.on_sale %}
+                                <strike>${{ product.price }}</strike><br>
+                                ${{ product.sale_price }}
+                            {% else %}
+                                ${{ product.price }}
+                            {% endif %}
+
+                            <br>
+                            <small class="text-muted">{{ product.category }}</small>
+                        </div>
+
+                        <div class="card-footer p-4 pt-0 border-top-0 bg-transparent text-center">
+                            <a class="btn btn-outline-dark mt-auto" href="{% url 'product' product.pk %}">View Product</a>
+                        </div>
+
+                    </div>
+                </div>
+
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p class="lead mb-1">No products found.</p>
+                    <p class="text-muted">Try a different name, description, or category.</p>
+                </div>
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock content %}

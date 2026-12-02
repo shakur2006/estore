@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .auth-card {
+        background: #263238;
+        color: #ECEFF1;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+    }
+    .auth-card p { margin-bottom: 1.1rem; }
+    .auth-card label {
+        display: block;
+        margin-bottom: .35rem;
+        font-size: .85rem;
+        font-weight: 600;
+        color: #80CBC4;
+    }
+    .auth-card input[type="text"],
+    .auth-card input[type="email"],
+    .auth-card input[type="password"] {
+        width: 100%;
+        padding: .6rem .8rem;
+        background: #1e272c;
+        color: #ECEFF1;
+        border: 1px solid #37474F;
+        border-radius: 8px;
+        outline: none;
+    }
+    .auth-card input:focus {
+        border-color: #80CBC4;
+        box-shadow: 0 0 0 3px rgba(128, 203, 196, .2);
+    }
+    .auth-card .helptext,
+    .auth-card ul {
+        display: block;
+        margin: .35rem 0 0;
+        padding-left: 1rem;
+        font-size: .75rem;
+        color: #90A4AE;
+    }
+    .auth-card .errorlist { color: #F07178; }
+    .auth-card .btn-register {
+        width: 100%;
+        padding: .65rem;
+        background: #80CBC4;
+        color: #1e272c;
+        font-weight: 600;
+        border: 0;
+        border-radius: 8px;
+    }
+    .auth-card .btn-register:hover { background: #a0ddd6; }
+</style>
+
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Register</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Create your account</p>
+        </div>
+    </div>
+</header>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-6 col-lg-5 mx-auto">
+            <div class="auth-card">
+                <form method="POST" action="{% url 'register' %}">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn-register">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

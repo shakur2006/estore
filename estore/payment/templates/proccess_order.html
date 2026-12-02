@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .order-card {
+        background: #263238;
+        color: #ECEFF1;
+        border: 1px solid #37474F;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, .25);
+        margin-bottom: 1.5rem;
+    }
+    .order-head {
+        padding: 1rem 1.5rem;
+        font-weight: 700;
+        color: #80CBC4;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        font-size: .8rem;
+        border-bottom: 1px solid #37474F;
+    }
+    .order-body { padding: 1.25rem 1.5rem; }
+    .order-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+    .order-table th {
+        text-align: left;
+        font-size: .7rem;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: #78909C;
+        padding: .4rem 0;
+        border-bottom: 1px solid #37474F;
+    }
+    .order-table td { padding: .75rem 0; border-bottom: 1px solid #2f3d44; color: #ECEFF1; }
+    .order-table .num { text-align: right; }
+    .order-table .price { color: #C3E88D; font-weight: 600; }
+    .order-total { display: flex; justify-content: space-between; align-items: center; font-size: 1.1rem; }
+    .order-total .amount { color: #C3E88D; font-size: 1.5rem; font-weight: 700; }
+
+    .order-body p { margin-bottom: 1rem; }
+    .order-body label {
+        display: block;
+        margin-bottom: .35rem;
+        font-size: .85rem;
+        font-weight: 600;
+        color: #80CBC4;
+    }
+    .order-body input[type="text"],
+    .order-body input[type="email"] {
+        width: 100%;
+        padding: .6rem .8rem;
+        background: #1e272c;
+        color: #ECEFF1;
+        border: 1px solid #37474F;
+        border-radius: 8px;
+        outline: none;
+    }
+    .order-body input:focus {
+        border-color: #80CBC4;
+        box-shadow: 0 0 0 3px rgba(128, 203, 196, .2);
+    }
+
+    .order-actions { display: flex; gap: .75rem; margin-top: 1.25rem; }
+    .btn-order {
+        padding: .55rem 1.2rem;
+        font-weight: 600;
+        border-radius: 8px;
+        text-decoration: none;
+        border: 1px solid #37474F;
+        color: #ECEFF1;
+        background: transparent;
+    }
+    .btn-order:hover { border-color: #80CBC4; color: #80CBC4; }
+    .btn-order.primary { background: #80CBC4; color: #1e272c; border: 0; }
+    .btn-order.primary:hover { background: #a0ddd6; color: #1e272c; }
+</style>
+
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Proccessing Order ...</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Tempo ...</p>
+        </div>
+    </div>
+</header>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8 col-lg-6 mx-auto">
+
+            <div class="order-card">
+                <div class="order-head">Order Summary</div>
+                <div class="order-body">
+                    <table class="order-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th class="num">Qty</th>
+                                <th class="num">Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in cart_prod %}
+                            <tr>
+                                <td>{{ product.product_name }}</td>
+                                <td class="num">
+                                    {% for key, value in cart_qty.items %}
+                                        {% if key == product.id|slugify %}{{ value }}{% endif %}
+                                    {% endfor %}
+                                </td>
+                                <td class="num price">
+                                    $ {% if product.on_sale %}{{ product.sale_price }}{% else %}{{ product.price }}{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <div class="order-total">
+                        <span>Total</span>
+                        <span class="amount">$ {{ totals }}</span>
+                    </div>
+
+                    <div class="order-actions">
+                        <a href="{% url 'cart_summary' %}" class="btn-order">Update Items</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-card">
+                <div class="order-head">Shipping Info</div>
+                    <div class="order-body">
+                        Name: {{ shipping_info.shipping_full_name }}<br/>
+                        Email: {{ shipping_info.shipping_email }}<br/>
+                        Address 1: {{ shipping_info.shipping_address1 }}<br/>
+                        Address 2: {{ shipping_info.shipping_address2 }}<br/>
+                        City: {{ shipping_info.shipping_city }}<br/>
+                        State: {{ shipping_info.shipping_state }}<br/>
+                        Zipcode: {{ shipping_info.shipping_zipcode }}<br/>
+                        Country: {{ shipping_info.shipping_country }}<br/>
+                        <br/>
+                        <a href="{% url 'checkout' %}" class="btn btn-sm btn-secondary">Update Shipping</a>
+                </div>
+            </div>
+            
+            <div class="order-card">
+                <div class="order-head">Billing Info</div>
+                    <form action="{% url 'process_order' %}" method='POST'>
+                        <div class="order-body">
+                            {% csrf_token %}
+                            {{ billing_form.as_p }}
+                        </div>
+                        <BUtton class="btn btn-secondary" type="submit">Pay now</BUtton>
+                    </form>
+                </div>
+            </div>
+    </div>
+</div>
+{% endblock content %}

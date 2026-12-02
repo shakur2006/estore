@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .product-card {
+        position: relative;
+        max-width: 760px;
+        margin: 0 auto;
+        background: #263238;
+        color: #ECEFF1;
+        border: 1px solid #37474F;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, .25);
+    }
+    .product-card .product-img {
+        width: 100%;
+        height: 100%;
+        min-height: 260px;
+        object-fit: cover;
+        background: #1e272c;
+    }
+    .product-card .card-body { padding: 1.75rem; }
+    .product-card .card-title { font-size: 1.5rem; color: #ECEFF1; }
+    .product-card .card-text { color: #B0BEC5; line-height: 1.6; }
+    .product-card .category {
+        display: inline-block;
+        padding: .2rem .65rem;
+        font-size: .75rem;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: #82AAFF;
+        border: 1px solid #82AAFF;
+        border-radius: 999px;
+    }
+    .product-card .price { font-size: 1.6rem; font-weight: 700; color: #C3E88D; }
+    .product-card .old-price { color: #78909C; font-size: 1rem; }
+    .product-card .sale-badge {
+        position: absolute;
+        top: .75rem;
+        right: .75rem;
+        padding: .3rem .7rem;
+        font-size: .75rem;
+        font-weight: 700;
+        color: #263238;
+        background: #FFCB6B;
+        border-radius: 999px;
+    }
+    .product-card .btn-home {
+        padding: .55rem 1.4rem;
+        font-weight: 600;
+        color: #1e272c;
+        background: #80CBC4;
+        border: 0;
+        border-radius: 8px;
+    }
+    .product-card .btn-home:hover { background: #a0ddd6; color: #1e272c; }
+</style>
+
+<div class="container">
+    <br><br><br>
+    <div class="product-card mb-3">
+        <div class="row g-0">
+            <div class="col-md-5">
+                <img src="{{ product.image.url }}" class="product-img" alt="{{ product.product_name }}">
+            </div>
+            <div class="col-md-7">
+                <div class="card-body">
+                    <h5 class="card-title fw-bolder">{{ product.product_name }}</h5>
+                    <p class="card-text">{{ product.description }}</p>
+
+                    {% if product.on_sale %}
+                    <div class="sale-badge">Sale</div>
+                    <div class="mb-3">
+                        <!-- Product price-->
+                        <strike class="old-price">${{ product.price }}</strike><br>
+                        <span class="price">${{ product.sale_price }}</span>
+                    </div>
+                    <span class="category">{{ product.category }}</span>
+                    {% else %}
+                    <div class="mb-3">
+                        <!-- Product price-->
+                        <span class="price">${{ product.price }}</span>
+                    </div>
+                    <span class="category">{{ product.category }}</span>
+                    {% endif %}
+                    <br><br>
+                    <div class="row align-items-center g-2 mt-3">
+    <div class="col-auto">
+          <div class="col-md-2">Quantity:</div>
+    </div>
+    <div class="col-auto">
+        <select class="form-select form-select-sm" id="qty-cart" data-product="{{ product.id }}" aria-label="Quantity">
+            <option value="form-select form-select-sm">STUFF</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+        </select>
+    </div>
+</div>
+                    <br><br>
+                    <a href="{% url 'home' %}" class="btn btn-home">Home</a>
+                    <button class='btn btn-secondary' type="button" value="{{ product.id}}" id="add-cart">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<br><br><br><br>
+
+
+//check if button pressed
+
+<script>
+    // Check if button pressed
+    $(document).on('click', '#add-cart', function(e){
+        e.preventDefault();
+        alert('clicked');
+    $.ajax({
+        type: 'POST',
+        url: '{% url 'cart_add' %}',
+        data: {
+    product_id: $('#add-cart').val(),
+    product_qty: $('#qty-cart option:selected').text(),
+    csrfmiddlewaretoken: '{{ csrf_token }}',
+    action: 'post'
+        },
+
+        success: function(json){
+            //console.log(json)
+            //document.getElementById("cart_quantity").textContent = json.qty
+            location.reload();
+        },
+
+        error: function(xhr, errmsg, err){
+            console.log("Status:", xhr.status);
+            console.log("Error:", errmsg);
+            console.log("Response:", xhr.responseText);
+        }
+
+
+    });
+})
+</script>
+
+
+{% endblock content %}
