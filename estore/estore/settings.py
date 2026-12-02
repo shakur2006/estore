@@ -33,8 +33,8 @@ SECRET_KEY = "django-insecure-3l(fp#t=fb$)jik1g4z&(i5@7s)l&t0wglq3l(=9x_s+qal8&9
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-CSRF_TRUSTED_ORIGINS = []
+ALLOWED_HOSTS = ['estore-production-40054cbf.up.railway.app', 'https://estore-production-40054cbf.up.railway.app']
+CSRF_TRUSTED_ORIGINS = ['estore-production-40054cbf.up.railway.app', 'https://estore-production-40054cbf.up.railway.app']
 
 
 # Application definition
